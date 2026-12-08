@@ -12,10 +12,26 @@ mongoose.connect(url, { family: 4 })
   .catch(error => {
     console.log('error connecting to MongoDB:', error.message)
   })
+  
+const validatePhoneNumber = (number) => {
+  const phoneRegex = /^\d{2,3}-\d{5,}$/
+  return phoneRegex.test(number)
+}
 
 const personSchema = new mongoose.Schema({
-  name: String,
-  number: String,
+  name: {
+    type: String,
+    required: [true, 'Name is required'],
+    minlength: [3, 'Name must be at least 3 characters long']
+  }, 
+  number: {
+    type: String,
+    required: [true, 'Number is required'],
+    validate: {
+      validator: validatePhoneNumber,
+      message: 'Invalid phone number format'
+    }
+  }
 })
 
 personSchema.set('toJSON', {
@@ -25,5 +41,6 @@ personSchema.set('toJSON', {
     delete returnedObject.__v
   }
 })
+
 
 module.exports = mongoose.model('Person', personSchema)

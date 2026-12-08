@@ -54,19 +54,15 @@ app.post('/api/persons', (req, res, next) => {
       return res.status(400).json({ error: 'Name and number are required' })
   }
 
-  Person.findOne({ name: name }).then(existingPerson => {
-    if (existingPerson) {
-      return res.status(400).json({ error: 'Name must be unique' })
-    }
+  const newPerson = new Person({
+    name: name,
+    number: number
+  })
 
-    const newPerson = new Person({
-      name: name,
-      number: number
-    })
-
-    newPerson.save().then(savedPerson => {
-      res.status(201).json(savedPerson)
-    })
+  newPerson
+  .save()
+  .then(savedPerson => {
+    res.status(201).json(savedPerson)
   })
   .catch(error => next(error))
 })
@@ -95,7 +91,9 @@ const errorHandler = (error, request, response, next) => {
 
   if (error.name === 'CastError') {
     return response.status(400).send({ error: 'malformatted id' })
-  } 
+  } else if (error.name === 'ValidationError') {
+    return response.status(400).json({ error: error.message })
+  }
 
   next(error)
 }
